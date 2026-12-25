@@ -12,6 +12,8 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 
 - **Laufender Weckvorgang** in der maximierten Ansicht der Kachel: Solange ein vom Wecker gestarteter Mediaplayer ein geplantes Ausschalten oder ein laufendes Fading hat, zeigt ein eigener Bereich Ausschaltzeitpunkt und Restzeit. **+15 min** verschiebt das Ausschalten, **Nicht ausschalten** streicht es, **Weckvorgang beenden** schaltet alle diese Mediaplayer sofort aus (ohne Rückfrage). Per `IPS_RequestAction`: `ExtendStop` bzw. `CancelStop` mit der Aktions-ID, `EndWakeUp`.
 
+- **WakeUpActions:** Die Zielobjekte der Aktionen und die Lautstärkevariablen der Mediaplayer werden als Referenzen registriert, sodass die Referenzsuche von IP-Symcon die Instanz findet.
+
 ### Geändert
 
 - **Ausgewählte Aktionen jetzt ausführen** verwirft ein geplantes Ausschalten und Fading dieses Weckers für die neu gestarteten Mediaplayer sofort (bisher wurde das Ausschalten erst zum geplanten Zeitpunkt übersprungen).

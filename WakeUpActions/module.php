@@ -91,6 +91,8 @@ class WakeUpActions extends IPSModuleStrict
     {
         parent::ApplyChanges();
 
+        $this->UpdateReferences();
+
         if ($this->DecodeList($this->ReadPropertyString(self::LEGACY_PROPERTY)) !== []) {
             $this->SendDebug('Configuration', 'Previous action list was not migrated', 0);
             $this->LogMessage($this->Translate('The previous central action list could not be migrated to the groups'), KL_ERROR);
@@ -172,6 +174,41 @@ class WakeUpActions extends IPSModuleStrict
             return;
         }
         $this->RunStopAction($id, $owner);
+    }
+
+    // Registriert die Ziele aller Aktionen und die Lautstärkevariablen als Referenzen; nicht lesbare Einträge werden übergangen.
+    private function UpdateReferences(): void
+    {
+        foreach ($this->GetReferenceList() as $reference) {
+            $this->UnregisterReference($reference);
+        }
+        $objectIDs = [];
+        foreach (self::GROUP_PROPERTIES as $property) {
+            foreach ($this->DecodeList($this->ReadPropertyString($property)) ?? [] as $row) {
+                if (!is_array($row)) {
+                    continue;
+                }
+                $objectIDs[] = $this->ActionTarget($row['Action'] ?? null);
+                $objectIDs[] = $this->ActionTarget($row['StopAction'] ?? null);
+                $objectIDs[] = $row['VolumeVariable'] ?? 0;
+            }
+        }
+        foreach (array_unique(array_filter($objectIDs, 'is_int')) as $objectID) {
+            if ($objectID > 0 && $objectID !== $this->InstanceID) {
+                $this->RegisterReference($objectID);
+            }
+        }
+    }
+
+    // Zielobjekt eines gespeicherten SelectAction-Werts (Parameter TARGET), 0 = keines
+    private function ActionTarget(mixed $action): int
+    {
+        if (is_string($action)) {
+            $action = json_decode($action, true);
+        }
+        $parameters = is_array($action) ? ($action['parameters'] ?? null) : null;
+        $target = is_array($parameters) ? ($parameters['TARGET'] ?? 0) : 0;
+        return is_int($target) ? $target : 0;
     }
 
     // Bezeichnung der Mediaplayer-Aktion für Meldungen, ersatzweise die ID
